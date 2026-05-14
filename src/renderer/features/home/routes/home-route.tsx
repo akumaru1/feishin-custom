@@ -6,7 +6,6 @@ import { NativeScrollArea } from '/@/renderer/components/native-scroll-area/nati
 import { AlbumInfiniteCarousel } from '/@/renderer/features/albums/components/album-infinite-carousel';
 import { AlbumInfiniteFeatureCarousel } from '/@/renderer/features/home/components/album-infinite-feature-carousel';
 import { AlbumInfiniteSingleFeatureCarousel } from '/@/renderer/features/home/components/album-infinite-single-feature-carousel';
-import { FeaturedGenres } from '/@/renderer/features/home/components/featured-genres';
 import { AnimatedPage } from '/@/renderer/features/shared/components/animated-page';
 import { LibraryContainer } from '/@/renderer/features/shared/components/library-container';
 import { LibraryHeaderBar } from '/@/renderer/features/shared/components/library-header-bar';
@@ -82,14 +81,18 @@ const HomeRoute = () => {
         },
     };
 
-    const sortedItems = homeItems.filter((item) => !item.disabled);
+    const sortedItems = homeItems
+        .filter((item) => !item.disabled && item.id !== HomeItem.GENRES)
+        .sort((a, b) => {
+            if (a.id === HomeItem.RECENTLY_PLAYED) return -1;
+            if (b.id === HomeItem.RECENTLY_PLAYED) return 1;
+            return 0;
+        });
 
-    const sortedCarousel = sortedItems
-        .filter((item) => item.id !== HomeItem.GENRES)
-        .map((item) => ({
-            ...carousels[item.id],
-            uniqueId: item.id,
-        }));
+    const sortedCarousel = sortedItems.map((item) => ({
+        ...carousels[item.id],
+        uniqueId: item.id,
+    }));
 
     return (
         <AnimatedPage>
@@ -120,10 +123,6 @@ const HomeRoute = () => {
                             <AlbumInfiniteFeatureCarousel />
                         )}
                         {sortedItems.map((item) => {
-                            if (item.id === HomeItem.GENRES) {
-                                return <FeaturedGenres key="featured-genres" />;
-                            }
-
                             const carousel = sortedCarousel.find((c) => c.uniqueId === item.id);
                             if (!carousel) {
                                 return null;
