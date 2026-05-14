@@ -2,7 +2,16 @@ import type { Variants } from 'motion/react';
 import type { ReactNode } from 'react';
 
 import { AnimatePresence, motion } from 'motion/react';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+    cloneElement,
+    isValidElement,
+    memo,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 
 import styles from './grid-carousel.module.css';
 
@@ -254,6 +263,65 @@ function BaseGridCarousel(props: GridCarouselProps) {
         },
         [handleNextPage, handlePrevPage, isNextDisabled, isPrevDisabled],
     );
+
+    const isRecentlyPlayed = typeof title === 'string' && title === 'Recently played';
+
+    if (isRecentlyPlayed) {
+        const compactCards = cards.slice(0, 8).map((card) => {
+            if (isValidElement(card.content)) {
+                return {
+                    ...card,
+                    content: cloneElement(card.content as React.ReactElement<any>, {
+                        type: 'horizontal',
+                    }),
+                };
+            }
+            return card;
+        });
+
+        return (
+            <div className={styles.gridCarousel} ref={ref}>
+                {cq.isCalculated && (
+                    <>
+                        <div className={styles.navigation}>
+                            {typeof title === 'string' ? (
+                                <Group gap="xs" justify="space-between" w="100%">
+                                    <Group gap="xs">
+                                        <TextTitle fw={700} isNoSelect order={3}>
+                                            {title}
+                                        </TextTitle>
+                                        {enableRefresh && onRefresh && (
+                                            <ActionIcon
+                                                icon="refresh"
+                                                iconProps={{ size: 'xs' }}
+                                                onClick={onRefresh}
+                                                size="xs"
+                                                tooltip={{ label: 'Refresh' }}
+                                                variant="transparent"
+                                            />
+                                        )}
+                                    </Group>
+                                </Group>
+                            ) : null}
+                        </div>
+                        <div
+                            className={styles.grid}
+                            style={
+                                {
+                                    '--cards-to-show': 4,
+                                    '--row-count': 2,
+                                } as React.CSSProperties
+                            }
+                        >
+                            {compactCards.map((card) => (
+                                <MemoizedCard content={card.content} key={card.id} />
+                            ))}
+                        </div>
+                    </>
+                )}
+            </div>
+        );
+    }
 
     return (
         <div className={styles.gridCarousel} ref={ref}>

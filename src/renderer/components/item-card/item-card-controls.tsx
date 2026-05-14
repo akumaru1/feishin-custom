@@ -35,7 +35,7 @@ interface ItemCardControlsProps {
     itemType: LibraryItem;
     showFavorite: boolean;
     showRating: boolean;
-    type?: 'compact' | 'default' | 'poster';
+    type?: 'compact' | 'default' | 'horizontal' | 'poster';
 }
 
 const containerProps = {
@@ -46,6 +46,12 @@ const containerProps = {
         variants: animationVariants.combine(animationVariants.zoomIn, animationVariants.fadeIn),
     },
     default: {
+        animate: 'show',
+        exit: 'hidden',
+        initial: 'hidden',
+        variants: animationVariants.combine(animationVariants.zoomIn, animationVariants.fadeIn),
+    },
+    horizontal: {
         animate: 'show',
         exit: 'hidden',
         initial: 'hidden',
@@ -264,7 +270,7 @@ export const ItemCardControls = ({
 
     return (
         <motion.div className={clsx(styles.container)} {...containerProps[type]}>
-            {controls?.onPlay && (
+            {controls?.onPlay && type !== 'horizontal' && (
                 <Tooltip.Group>
                     <PlayTooltip type={Play.NOW}>
                         <PlayButton
@@ -291,10 +297,11 @@ export const ItemCardControls = ({
                     </PlayTooltip>
                 </Tooltip.Group>
             )}
-            {controls?.onFavorite && showFavorite && (
+            {controls?.onFavorite && type !== 'horizontal' && showFavorite && (
                 <FavoriteButton isFavorite={isFavorite} onClick={favoriteHandler} />
             )}
             {controls?.onRating &&
+                type !== 'horizontal' &&
                 showRating &&
                 (item?._serverType === ServerType.NAVIDROME ||
                     item?._serverType === ServerType.SUBSONIC) && (
@@ -305,13 +312,15 @@ export const ItemCardControls = ({
                 )}
             {controls?.onMore && (
                 <SecondaryButton
-                    className={styles.options}
+                    className={clsx(styles.options, {
+                        [styles['horizontal-options']]: type === 'horizontal',
+                    })}
                     icon="ellipsisHorizontal"
                     onClick={moreHandler}
                     onDoubleClick={moreDoubleClickHandler}
                 />
             )}
-            {controls?.onExpand && enableExpansion && (
+            {controls?.onExpand && enableExpansion && type !== 'horizontal' && (
                 <SecondaryButton
                     className={styles.expand}
                     icon="arrowDownS"

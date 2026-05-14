@@ -140,6 +140,12 @@
     bottom: 0;
 }
 
+.secondary-button.horizontal-options {
+    top: 0;
+    bottom: auto;
+    left: 0;
+}
+
 .secondary-button.expand {
     bottom: 0;
     left: 0;

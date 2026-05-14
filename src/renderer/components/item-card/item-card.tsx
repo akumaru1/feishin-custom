@@ -69,7 +69,7 @@ export interface ItemCardProps {
     isRound?: boolean;
     itemType: LibraryItem;
     rows?: DataRow[];
-    type?: 'compact' | 'default' | 'poster';
+    type?: 'compact' | 'default' | 'horizontal' | 'poster';
     withControls?: boolean;
 }
 
@@ -112,6 +112,26 @@ export const ItemCard = ({
                     itemType={itemType}
                     rows={rows}
                     showFavorite={showFavorites}
+                    showRating={showRatings}
+                    withControls={withControls}
+                />
+            );
+        case 'horizontal':
+            return (
+                <MemoizedHorizontalItemCard
+                    controls={controls}
+                    data={data}
+                    enableDrag={enableDrag}
+                    enableExpansion={enableExpansion}
+                    enableMultiSelect={enableMultiSelect}
+                    enableNavigation={enableNavigation}
+                    imageAsLink={imageAsLink}
+                    imageFetchPriority={imageFetchPriority}
+                    imageUrl={imageUrl}
+                    internalState={internalState}
+                    isRound={isRound}
+                    itemType={itemType}
+                    rows={rows}
                     showRating={showRatings}
                     withControls={withControls}
                 />
@@ -212,7 +232,7 @@ const ItemCardStandardImageArea = memo(function ItemCardStandardImageArea({
     navigationPath: null | string;
     showFavorite: boolean;
     showRating: boolean;
-    variant: 'default' | 'poster';
+    variant: 'default' | 'horizontal' | 'poster';
     withControls?: boolean;
 }) {
     const [showControls, setShowControls] = useState(false);
@@ -681,6 +701,180 @@ const CompactItemCard = ({
     );
 };
 
+const HorizontalItemCard = ({
+    controls,
+    data,
+    enableExpansion,
+    enableNavigation,
+    imageAsLink,
+    imageFetchPriority,
+    internalState,
+    isRound,
+    itemType,
+    rows,
+    showRating,
+    withControls,
+}: ItemCardDerivativeProps) => {
+    const itemRowId =
+        data && internalState && typeof data === 'object' && 'id' in data
+            ? internalState.extractRowId(data)
+            : undefined;
+    const isSelected = useItemSelectionState(internalState, itemRowId || undefined);
+
+    const handleClick = useDoubleClick({
+        onDoubleClick: (e: React.MouseEvent<HTMLDivElement>) => {
+            if (!data || !controls || !internalState) {
+                return;
+            }
+
+            controls.onDoubleClick?.({
+                event: e,
+                internalState,
+                item: data as any,
+                itemType,
+            });
+        },
+        onSingleClick: (e: React.MouseEvent<HTMLDivElement>) => {
+            if (!data || !controls || !internalState) {
+                return;
+            }
+
+            const target = e.target as HTMLElement;
+            const isInteractiveElement = target.closest(
+                'button, a, input, select, textarea, [role="button"]',
+            );
+
+            if (isInteractiveElement) {
+                return;
+            }
+
+            controls.onClick?.({
+                event: e,
+                internalState,
+                item: data as any,
+                itemType,
+            });
+        },
+    });
+
+    if (data) {
+        const navigationPath = getItemNavigationPath(data, itemType);
+
+        const handleContextMenu = (e: React.MouseEvent<HTMLElement>) => {
+            if (!data || !controls) {
+                return;
+            }
+
+            e.preventDefault();
+
+            controls.onMore?.({
+                event: e,
+                internalState,
+                item: data as any,
+                itemType,
+            });
+        };
+
+        const handleImageClick = (e: React.MouseEvent<HTMLElement>) => {
+            if (e.detail === 2 && navigationPath) {
+                e.preventDefault();
+            }
+            handleClick(e as any);
+        };
+
+        const handleLinkDragStart = (e: React.DragEvent<HTMLAnchorElement>) => {
+            e.preventDefault();
+            e.stopPropagation();
+        };
+
+        const handleContainerDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+            if (!data || !controls) {
+                return;
+            }
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            controls.onPlay?.({
+                event: e,
+                internalState,
+                item: data as any,
+                itemType,
+                playType: 'now' as any,
+            });
+        };
+
+        return (
+            <div
+                className={clsx(styles.container, styles.horizontal, {
+                    [styles.selected]: isSelected,
+                })}
+                onDoubleClick={handleContainerDoubleClick}
+            >
+                <ItemCardStandardImageArea
+                    controls={controls}
+                    data={data}
+                    enableExpansion={enableExpansion}
+                    enableNavigation={enableNavigation}
+                    handleContextMenu={handleContextMenu}
+                    handleImageClick={handleImageClick}
+                    handleLinkDragStart={handleLinkDragStart}
+                    imageAsLink={imageAsLink}
+                    imageFetchPriority={imageFetchPriority}
+                    internalState={internalState}
+                    isRound={isRound}
+                    itemType={itemType}
+                    navigationPath={navigationPath}
+                    showRating={showRating}
+                    variant="horizontal"
+                    withControls={withControls}
+                />
+                <div className={styles.detailContainer}>
+                    {rows
+                        .filter(
+                            (row): row is NonNullable<typeof row> =>
+                                row !== null && row !== undefined,
+                        )
+                        .map((row, index) => (
+                            <ItemCardRow
+                                data={data!}
+                                index={index}
+                                key={row.id}
+                                row={row}
+                                type="horizontal"
+                            />
+                        ))}
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className={clsx(styles.container, styles.horizontal)}>
+            <div className={clsx(styles.imageContainer, { [styles.isRound]: isRound })}>
+                <Skeleton className={styles.image} />
+            </div>
+            <div className={styles.detailContainer}>
+                {rows
+                    .filter(
+                        (row): row is NonNullable<typeof row> => row !== null && row !== undefined,
+                    )
+                    .map((row, index) => (
+                        <Text
+                            className={clsx(styles.row, {
+                                [styles.muted]: index > 0,
+                            })}
+                            key={row.id}
+                            size={index > 0 ? 'sm' : 'md'}
+                        >
+                            &nbsp;
+                        </Text>
+                    ))}
+            </div>
+        </div>
+    );
+};
+
 const DefaultItemCard = ({
     controls,
     data,
@@ -1080,6 +1274,9 @@ MemoizedPosterItemCard.displayName = 'MemoizedPosterItemCard';
 const MemoizedCompactItemCard = memo(CompactItemCard);
 MemoizedCompactItemCard.displayName = 'MemoizedCompactItemCard';
 
+const MemoizedHorizontalItemCard = memo(HorizontalItemCard);
+MemoizedHorizontalItemCard.displayName = 'MemoizedHorizontalItemCard';
+
 const MemoizedDefaultItemCard = memo(DefaultItemCard);
 MemoizedDefaultItemCard.displayName = 'MemoizedDefaultItemCard';
 
@@ -1431,7 +1628,7 @@ const ItemCardRow = memo(
         data: Album | AlbumArtist | Artist | Genre | Playlist | Song | undefined;
         index: number;
         row: DataRow;
-        type?: 'compact' | 'default' | 'poster';
+        type?: 'compact' | 'default' | 'horizontal' | 'poster';
     }) => {
         const alignmentClass =
             row.align === 'center'
@@ -1457,6 +1654,7 @@ const ItemCardRow = memo(
                     className={clsx(styles.row, alignmentClass, {
                         [styles.compact]: type === 'compact',
                         [styles.default]: type === 'default',
+                        [styles.horizontal]: type === 'horizontal',
                         [styles.muted]: isMuted,
                         [styles.poster]: type === 'poster',
                     })}
@@ -1473,6 +1671,7 @@ const ItemCardRow = memo(
                     [styles.bold]: index === 0,
                     [styles.compact]: type === 'compact',
                     [styles.default]: type === 'default',
+                    [styles.horizontal]: type === 'horizontal',
                     [styles.muted]: isMuted,
                     [styles.poster]: type === 'poster',
                 })}
