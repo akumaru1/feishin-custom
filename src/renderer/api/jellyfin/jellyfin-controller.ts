@@ -1432,8 +1432,16 @@ export const JellyfinController: InternalControllerEndpoint = {
             }
         }
 
+        // Jellyfin applies the same sort direction to every field in a multi-field SortBy
+        // (e.g. release date), so descending order also reverses the disc/track tiebreaker
+        // within an album. Re-sort locally to keep disc/track order ascending regardless.
+        const normalizedItems = items.map((item) => jfNormalize.song(item, apiClientProps.server));
+        const sortedItems = query.sortBy
+            ? sortSongList(normalizedItems, query.sortBy, query.sortOrder || SortOrder.ASC)
+            : normalizedItems;
+
         return {
-            items: items.map((item) => jfNormalize.song(item, apiClientProps.server)),
+            items: sortedItems,
             startIndex: query.startIndex,
             totalRecordCount,
         };

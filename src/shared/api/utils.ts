@@ -151,7 +151,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 [(v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order],
+                [order, 'asc', 'asc'],
             );
             break;
 
@@ -164,7 +164,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
                     'discNumber',
                     'trackNumber',
                 ],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -172,7 +172,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 [(v) => v.artistName?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                [order, 'asc', 'asc'],
             );
             break;
 
@@ -180,7 +180,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 ['bpm', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -188,7 +188,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 ['channels', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -196,7 +196,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 ['comment', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -204,7 +204,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 ['duration', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -218,7 +218,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
                     'discNumber',
                     'trackNumber',
                 ],
-                [order, order, order, order, order],
+                [order, 'asc', 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -231,7 +231,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
                     'discNumber',
                     'trackNumber',
                 ],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -255,7 +255,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 ['playCount', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -273,7 +273,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
                     'discNumber',
                     'trackNumber',
                 ],
-                [order, order, order, order, order],
+                [order, 'asc', 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -291,7 +291,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
                     'discNumber',
                     'trackNumber',
                 ],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -299,7 +299,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 ['lastPlayedAt', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -307,7 +307,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 ['releaseDate', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -315,7 +315,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 ['releaseYear', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -327,7 +327,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 ['year', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
