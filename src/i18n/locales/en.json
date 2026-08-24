@@ -734,6 +734,10 @@
         },
         "trackList": {
             "artistTracks": "Tracks by {{artist}}",
+            "downloadAll": "$t(page.contextMenu.downloadOffline)",
+            "downloadAllAlreadyDownloaded": "All tracks in this view are already downloaded",
+            "downloadAllConfirmDescription": "This will download {{count}} track(s) in the current view for offline playback. This may take a while.",
+            "downloadAllConfirmTitle": "Download all tracks?",
             "genreTracks": "\"{{genre}}\" $t(entity.track, {\"count\": 2})",
             "title": "$t(entity.track, {\"count\": 2})"
         },

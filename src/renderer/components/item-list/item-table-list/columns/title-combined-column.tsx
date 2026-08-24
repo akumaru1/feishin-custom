@@ -58,7 +58,7 @@ export const DefaultTitleCombinedColumn = (props: ItemTableListInnerColumn) => {
                 itemType: props.itemType,
                 meta: {
                     playType,
-                    singleSongOnly: true,
+                    singleSongOnly: playType !== Play.NOW,
                 },
             });
             return;
@@ -222,7 +222,7 @@ export const QueueSongTitleCombinedColumn = (props: ItemTableListInnerColumn) =>
                 itemType: props.itemType,
                 meta: {
                     playType,
-                    singleSongOnly: true,
+                    singleSongOnly: playType !== Play.NOW,
                 },
             });
             return;

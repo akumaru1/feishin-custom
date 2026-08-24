@@ -2,6 +2,12 @@
 
 Reposition 'Recently Played' to top of the dashboard overview to replace the genres using Spotify-Style 2x4 Grid.
 
+## Screenshots
+
+<a href="./media/changes_preview.png"><img src="./media/changes_preview.png" width="49.5%"/></a> 
+
+---
+
 ## Offline mode
 
 Personal-use addition (Fedora/Linux AppImage build, MPV backend only - web-player fallback is out of scope). Read-only: download + play, no offline editing or conflict resolution.
@@ -14,10 +20,8 @@ Personal-use addition (Fedora/Linux AppImage build, MPV backend only - web-playe
 - **Reconnect**: existing TanStack Query refetch-on-reconnect handles library/playlist refresh. Downloaded tracks that no longer exist server-side get a warning icon on the Downloads page (no auto-delete).
 - **Known gaps**: playlists only show up offline if downloaded via the playlist context menu (membership is recorded at download time); no artist images offline; no storage quota/auto-eviction; offline-fallback list results are always name-sorted regardless of the requested sort.
 
-Full build notes and decision log: [`feishin-offline-mode-checklist.md`](./feishin-offline-mode-checklist.md).
 
-## Screenshots
 
-<a href="./media/changes_preview.png"><img src="./media/changes_preview.png" width="49.5%"/></a> 
+
 
 

@@ -40,9 +40,12 @@ export const playSongFromItemListControl = ({
 
     const items = internalState?.getData() as Song[];
 
-    if (index !== undefined && items) {
+    if (index !== undefined && items?.length) {
         player.addToQueueByData(items, playType, item.id);
+        return;
     }
+
+    player.addToQueueByData([item], playType, item.id);
 };
 
 export const playAlbumFromItemListControl = ({

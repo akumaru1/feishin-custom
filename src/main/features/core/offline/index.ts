@@ -28,6 +28,31 @@ const store = new Store<{
 
 const key = (id: string, serverId: string) => `${serverId}::${id}`;
 
+// electron-store writes its whole file to disk on every .set(), so a bulk download that called
+// it per-track would rewrite an ever-growing JSON blob hundreds/thousands of times. Mutate these
+// in-memory copies instead and flush them to disk on a debounce.
+const tracksCache: Record<string, OfflineTrackEntry> = store.get('tracks', {});
+const artCache: Record<string, string> = store.get('art', {});
+
+let saveTimer: NodeJS.Timeout | null = null;
+const SAVE_DEBOUNCE_MS = 1000;
+
+const flushToDisk = () => {
+    if (saveTimer) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+    }
+    store.set('tracks', tracksCache);
+    store.set('art', artCache);
+};
+
+const scheduleSave = () => {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(flushToDisk, SAVE_DEBOUNCE_MS);
+};
+
+app.on('before-quit', flushToDisk);
+
 /**
  * Cover art lives next to the audio, one file per album. The renderer addresses it by whichever
  * id it happens to hold (album, song, image) and the alias map above resolves that to the file,
@@ -36,7 +61,7 @@ const key = (id: string, serverId: string) => `${serverId}::${id}`;
 const artPath = (serverId: string, imageKey: string) =>
     path.join(libraryDir, serverId, 'art', `${encodeURIComponent(imageKey)}.img`);
 
-const getTracks = () => store.get('tracks', {});
+const getTracks = () => tracksCache;
 
 const broadcastProgress = (data: OfflineDownloadProgress) => {
     BrowserWindow.getAllWindows().forEach((window) => {
@@ -109,7 +134,7 @@ const downloadOne = async (item: OfflineDownloadItem): Promise<OfflineDownloadRe
             serverId: item.serverId,
             song: item.song,
         };
-        store.set('tracks', tracks);
+        scheduleSave();
 
         broadcastProgress({ id: item.id, percent: 100, serverId: item.serverId, status: 'done' });
         return { id: item.id, serverId: item.serverId, success: true };
@@ -149,11 +174,10 @@ const enqueue = (item: OfflineDownloadItem): Promise<OfflineDownloadResult> => {
 const saveArt = async ({ aliasIds, imageKey, serverId, url }: OfflineArtItem) => {
     const filePath = artPath(serverId, imageKey);
 
-    const aliases = store.get('art', {});
     for (const aliasId of aliasIds) {
-        aliases[`${serverId}::${aliasId}`] = imageKey;
+        artCache[`${serverId}::${aliasId}`] = imageKey;
     }
-    store.set('art', aliases);
+    scheduleSave();
 
     try {
         // Already cached - keeps the backfill pass free of network calls.
@@ -191,7 +215,7 @@ app.whenReady().then(() => {
                 .map(decodeURIComponent);
 
             // The caller may hold any of the item's ids - resolve it to the album's art file.
-            const imageKeyForId = store.get('art', {})[`${serverId}::${imageKey}`] ?? imageKey;
+            const imageKeyForId = artCache[`${serverId}::${imageKey}`] ?? imageKey;
 
             const filePath = path.resolve(artPath(serverId, imageKeyForId));
             if (!filePath.startsWith(libraryDir + path.sep)) {
@@ -242,7 +266,7 @@ ipcMain.handle('offline-remove', async (_event, data: { id: string; serverId: st
     if (!entry) return false;
 
     delete tracks[trackKey];
-    store.set('tracks', tracks);
+    scheduleSave();
     await rm(entry.localFilePath, { force: true }).catch(() => {});
     return true;
 });

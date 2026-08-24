@@ -34,7 +34,7 @@ export const ImageColumn = ({
             internalState,
             item: song,
             itemType: LibraryItem.SONG,
-            meta: { playType, singleSongOnly: true },
+            meta: { playType, singleSongOnly: playType !== Play.NOW },
         });
     };
 

@@ -19,7 +19,9 @@ import { playlistsQueries } from '/@/renderer/features/playlists/api/playlists-a
 import { songsQueries } from '/@/renderer/features/songs/api/songs-api';
 import {
     AddToQueueType,
+    inferContextFromUrl,
     usePlayerActions,
+    useRecentlyPlayedStore,
     useSettingsStore,
     useSettingsStoreActions,
 } from '/@/renderer/store';
@@ -153,11 +155,9 @@ const isReplaceQueueType = (type: AddToQueueType): boolean => {
     return type === Play.NOW || type === Play.SHUFFLE;
 };
 
-// HashRouter puts the route in location.hash, not pathname.
 const inferPlaylistContextFromUrl = (): null | string => {
-    const route = window.location.hash.replace(/^#/, '');
-    const match = route.match(/^\/playlists\/([^/]+)/);
-    return match ? match[1] : null;
+    const context = inferContextFromUrl();
+    return context?.itemType === LibraryItem.PLAYLIST ? context.id : null;
 };
 
 // Stamps each song with the playlist it was queued from, so the sidebar highlight
@@ -303,7 +303,18 @@ export const PlayerProvider = ({ children }: { children: React.ReactNode }) => {
             };
 
             if (isReplaceQueueType(type)) {
-                confirmQueueChange(addToQueue);
+                confirmQueueChange(() => {
+                    addToQueue();
+
+                    // Songs queued this way carry no context of their own (picking one out of a
+                    // list), so attribute them to the album/artist/playlist page they came from.
+                    const serverId = filteredData[0]?._serverId;
+                    if (serverId) {
+                        useRecentlyPlayedStore
+                            .getState()
+                            .actions.addRecentlyPlayedFromUrl(serverId);
+                    }
+                });
             } else {
                 addToQueue();
             }
@@ -395,7 +406,12 @@ export const PlayerProvider = ({ children }: { children: React.ReactNode }) => {
                 };
 
                 if (isReplaceQueueType(type)) {
-                    confirmQueueChange(addToQueue);
+                    confirmQueueChange(() => {
+                        addToQueue();
+                        useRecentlyPlayedStore
+                            .getState()
+                            .actions.addRecentlyPlayed(serverId, id, itemType);
+                    });
                 } else {
                     addToQueue();
                 }
