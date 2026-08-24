@@ -4,7 +4,7 @@
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
 }
 
@@ -17,9 +17,24 @@ a.name-container {
 }
 
 .name-container.large {
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 4;
 }
 
 .active {
     color: var(--theme-colors-primary);
+}
+
+.title-row {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+    min-width: 0;
+}
+
+.title-row .name-container {
+    min-width: 0;
+}
+
+.download-icon {
+    flex-shrink: 0;
 }

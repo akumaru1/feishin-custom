@@ -2,12 +2,14 @@ import { contextBridge, webUtils } from 'electron';
 
 import { autodiscover } from './autodiscover';
 import { browser } from './browser';
+import { customThemes } from './custom-themes';
 import { discordRpc } from './discord-rpc';
 import { ipc } from './ipc';
 import { localSettings } from './local-settings';
 import { lyrics } from './lyrics';
 import { mpris } from './mpris';
 import { mpvPlayer, mpvPlayerListener } from './mpv-player';
+import { offline } from './offline';
 import { remote } from './remote';
 import { utils } from './utils';
 import { visualizer } from './visualizer';
@@ -16,6 +18,7 @@ import { visualizer } from './visualizer';
 const api = {
     autodiscover,
     browser,
+    customThemes,
     discordRpc,
     getPathForFile: webUtils.getPathForFile,
     ipc,
@@ -24,6 +27,7 @@ const api = {
     mpris,
     mpvPlayer,
     mpvPlayerListener,
+    offline,
     remote,
     utils,
     visualizer,

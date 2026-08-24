@@ -2,6 +2,7 @@ import { memo, useMemo } from 'react';
 import z from 'zod';
 
 import { api } from '/@/renderer/api';
+import { offlineArtFallbackUrl } from '/@/renderer/features/offline/offline-art';
 import {
     GeneralSettingsSchema,
     getServerById,
@@ -130,9 +131,14 @@ export const useItemImageRequest = (args: UseItemImageUrlProps) => {
     const sizeByType: number | undefined = type ? imageRes[type] : undefined;
 
     return useMemo(() => {
+        const targetServerId = args.serverId || serverId;
+        // Downloaded items keep their cover when the server copy can't be fetched.
+        const fallbackUrl = offlineArtFallbackUrl(targetServerId, id);
+
         if (imageUrl) {
             return {
                 cacheKey: imageUrl,
+                fallbackUrl,
                 url: imageUrl,
             } satisfies ImageRequest;
         }
@@ -141,7 +147,6 @@ export const useItemImageRequest = (args: UseItemImageUrlProps) => {
             return undefined;
         }
 
-        const targetServerId = args.serverId || serverId;
         let baseUrl: string | undefined;
 
         if (useRemoteUrl) {
@@ -149,13 +154,13 @@ export const useItemImageRequest = (args: UseItemImageUrlProps) => {
             baseUrl = server?.remoteUrl || server?.url;
         }
 
-        return (
-            api.controller.getImageRequest({
-                apiClientProps: { serverId: targetServerId },
-                baseUrl,
-                query: { id, itemType, size: size ?? sizeByType },
-            }) || undefined
-        );
+        const request = api.controller.getImageRequest({
+            apiClientProps: { serverId: targetServerId },
+            baseUrl,
+            query: { id, itemType, size: size ?? sizeByType },
+        });
+
+        return request ? { ...request, fallbackUrl } : undefined;
     }, [args.serverId, id, imageUrl, itemType, serverId, size, sizeByType, useRemoteUrl]);
 };
 
@@ -168,9 +173,12 @@ export function getItemImageRequest(args: UseItemImageUrlProps) {
     const imageRes = useSettingsStore.getState().general.imageRes;
     const sizeByType: number | undefined = type ? imageRes[type] : undefined;
 
+    const fallbackUrl = offlineArtFallbackUrl(serverId, id);
+
     if (imageUrl) {
         return {
             cacheKey: imageUrl,
+            fallbackUrl,
             url: imageUrl,
         } satisfies ImageRequest;
     }
@@ -186,13 +194,13 @@ export function getItemImageRequest(args: UseItemImageUrlProps) {
         baseUrl = server?.remoteUrl || server?.url;
     }
 
-    return (
-        api.controller.getImageRequest({
-            apiClientProps: { serverId },
-            baseUrl,
-            query: { id, itemType, size: size ?? sizeByType },
-        }) || undefined
-    );
+    const request = api.controller.getImageRequest({
+        apiClientProps: { serverId },
+        baseUrl,
+        query: { id, itemType, size: size ?? sizeByType },
+    });
+
+    return request ? { ...request, fallbackUrl } : undefined;
 }
 
 export function getItemImageUrl(args: UseItemImageUrlProps) {

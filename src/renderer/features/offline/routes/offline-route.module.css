@@ -1,0 +1,12 @@
+.scroll-area {
+    width: 100%;
+    height: 100%;
+}
+
+.row {
+    cursor: default;
+}
+
+.row:hover {
+    background-color: var(--theme-colors-surface);
+}

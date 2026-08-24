@@ -1,9 +1,38 @@
 import { useQuery } from '@tanstack/react-query';
+import isElectron from 'is-electron';
 import { useEffect, useRef } from 'react';
 
 import { api } from '/@/renderer/api';
 import { TranscodingConfig } from '/@/renderer/store';
 import { QueueSong } from '/@/shared/types/domain-types';
+
+const offlineApi = isElectron() ? window.api.offline : null;
+
+// Resolve to a downloaded local file if this song is available offline, otherwise
+// fall back to the normal server stream URL.
+const resolveSongUrl = async (
+    song: QueueSong,
+    transcode: Partial<TranscodingConfig>,
+    skipAutoTranscode?: boolean,
+): Promise<string> => {
+    if (offlineApi && song._serverId) {
+        const offlineTrack = await offlineApi.get(song.id, song._serverId);
+        if (offlineTrack) {
+            return offlineTrack.localFilePath;
+        }
+    }
+
+    return api.controller.getStreamUrl({
+        apiClientProps: { serverId: song._serverId },
+        query: {
+            bitrate: transcode.bitrate,
+            format: transcode.format,
+            id: song.id,
+            skipAutoTranscode,
+            transcode: transcode.enabled ?? false,
+        },
+    });
+};
 
 export function useSongUrl(
     song: QueueSong | undefined,
@@ -17,16 +46,7 @@ export function useSongUrl(
 
     const { data: queryStreamUrl } = useQuery({
         enabled: Boolean(song?._serverId) && !shouldReusePrior,
-        queryFn: () =>
-            api.controller.getStreamUrl({
-                apiClientProps: { serverId: song!._serverId },
-                query: {
-                    bitrate: transcode.bitrate,
-                    format: transcode.format,
-                    id: song!.id,
-                    transcode: transcode.enabled ?? false,
-                },
-            }),
+        queryFn: () => resolveSongUrl(song!, transcode),
         queryKey: [
             song?._serverId,
             'stream-url',
@@ -65,17 +85,4 @@ export const getSongUrl = async (
     song: QueueSong,
     transcode: Partial<TranscodingConfig>,
     skipAutoTranscode?: boolean,
-) => {
-    const url = await api.controller.getStreamUrl({
-        apiClientProps: { serverId: song._serverId },
-        query: {
-            bitrate: transcode.bitrate,
-            format: transcode.format,
-            id: song.id,
-            skipAutoTranscode,
-            transcode: transcode.enabled ?? false,
-        },
-    });
-
-    return url;
-};
+) => resolveSongUrl(song, transcode, skipAutoTranscode);

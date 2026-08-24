@@ -31,7 +31,7 @@ export const useDetailRowPlayControl = ({
                 index: rowIndex,
                 internalState,
                 item: song as Song,
-                meta: { playType, singleSongOnly: true },
+                meta: { playType, singleSongOnly: playType !== Play.NOW },
                 player,
             });
         },

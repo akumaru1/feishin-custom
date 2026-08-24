@@ -17,9 +17,10 @@ import {
 } from '/@/renderer/components/item-list/helpers/item-list-state';
 import { ItemControls } from '/@/renderer/components/item-list/types';
 import { JoinedArtists } from '/@/renderer/features/albums/components/joined-artists';
+import { useOfflineEntityIds } from '/@/renderer/features/offline/hooks/use-offline';
 import { useDragDrop } from '/@/renderer/hooks/use-drag-drop';
 import { AppRoute } from '/@/renderer/router/routes';
-import { useShowRatings } from '/@/renderer/store';
+import { useShowFavorites, useShowRatings } from '/@/renderer/store';
 import {
     formatDateAbsolute,
     formatDateRelative,
@@ -90,6 +91,7 @@ export const ItemCard = ({
     withControls,
 }: ItemCardProps) => {
     const showRatings = useShowRatings();
+    const showFavorites = useShowFavorites();
     const imageUrl = getImageUrl(data);
     const rows = providedRows || [];
 
@@ -110,6 +112,7 @@ export const ItemCard = ({
                     isRound={isRound}
                     itemType={itemType}
                     rows={rows}
+                    showFavorite={showFavorites}
                     showRating={showRatings}
                     withControls={withControls}
                 />
@@ -130,6 +133,7 @@ export const ItemCard = ({
                     isRound={isRound}
                     itemType={itemType}
                     rows={rows}
+                    showFavorite={showFavorites}
                     showRating={showRatings}
                     withControls={withControls}
                 />
@@ -150,6 +154,7 @@ export const ItemCard = ({
                     isRound={isRound}
                     itemType={itemType}
                     rows={rows}
+                    showFavorite={showFavorites}
                     showRating={showRatings}
                     withControls={withControls}
                 />
@@ -170,6 +175,7 @@ export const ItemCard = ({
                     isRound={isRound}
                     itemType={itemType}
                     rows={rows}
+                    showFavorite={showFavorites}
                     showRating={showRatings}
                     withControls={withControls}
                 />
@@ -186,10 +192,18 @@ export interface ItemCardDerivativeProps extends Omit<ItemCardProps, 'type'> {
     imageUrl: string | undefined;
     internalState?: ItemListStateActions;
     rows: DataRow[];
+    showFavorite: boolean;
     showRating: boolean;
 }
 
 type ItemCardData = NonNullable<ItemCardProps['data']>;
+
+/** True when the item itself, or anything under it, has a downloaded track. */
+const useIsDownloaded = (data?: ItemCardData) => {
+    const offlineIds = useOfflineEntityIds();
+
+    return Boolean(data && offlineIds?.has(`${(data as Album)._serverId}::${data.id}`));
+};
 
 const ItemCardStandardImageArea = memo(function ItemCardStandardImageArea({
     controls,
@@ -206,6 +220,7 @@ const ItemCardStandardImageArea = memo(function ItemCardStandardImageArea({
     isRound,
     itemType,
     navigationPath,
+    showFavorite,
     showRating,
     variant,
     withControls,
@@ -224,6 +239,7 @@ const ItemCardStandardImageArea = memo(function ItemCardStandardImageArea({
     isRound?: boolean;
     itemType: LibraryItem;
     navigationPath: null | string;
+    showFavorite: boolean;
     showRating: boolean;
     variant: 'default' | 'horizontal' | 'poster';
     withControls?: boolean;
@@ -253,6 +269,7 @@ const ItemCardStandardImageArea = memo(function ItemCardStandardImageArea({
             ? (data as { userRating: null | number }).userRating
             : null;
     const hasRating = showRating && userRating !== null && userRating > 0;
+    const isDownloaded = useIsDownloaded(data);
 
     const imageContainerContent = (
         <>
@@ -279,7 +296,12 @@ const ItemCardStandardImageArea = memo(function ItemCardStandardImageArea({
                     type="itemCard"
                 />
             )}
-            {isFavorite && <div className={styles.favoriteBadge} />}
+            {isDownloaded && (
+                <div className={styles.offlineBadge}>
+                    <Icon icon="download" size="xs" />
+                </div>
+            )}
+            {showFavorite && isFavorite && <div className={styles.favoriteBadge} />}
             {hasRating && <div className={styles.ratingBadge}>{userRating}</div>}
             <AnimatePresence>
                 {withControls && showControls && (
@@ -289,6 +311,7 @@ const ItemCardStandardImageArea = memo(function ItemCardStandardImageArea({
                         {...(variant === 'poster' ? { internalState } : {})}
                         item={data}
                         itemType={itemType}
+                        showFavorite={showFavorite}
                         showRating={showRating}
                         type={variant}
                     />
@@ -341,6 +364,7 @@ const CompactItemCardImageArea = memo(function CompactItemCardImageArea({
     itemType,
     navigationPath,
     rows,
+    showFavorite,
     showRating,
     withControls,
 }: {
@@ -358,6 +382,7 @@ const CompactItemCardImageArea = memo(function CompactItemCardImageArea({
     itemType: LibraryItem;
     navigationPath: null | string;
     rows: DataRow[];
+    showFavorite: boolean;
     showRating: boolean;
     withControls?: boolean;
 }) {
@@ -386,6 +411,7 @@ const CompactItemCardImageArea = memo(function CompactItemCardImageArea({
             ? (data as { userRating: null | number }).userRating
             : null;
     const hasRating = showRating && userRating !== null && userRating > 0;
+    const isDownloaded = useIsDownloaded(data);
 
     const imageContainerContent = (
         <>
@@ -413,7 +439,12 @@ const CompactItemCardImageArea = memo(function CompactItemCardImageArea({
                     type="itemCard"
                 />
             )}
-            {isFavorite && <div className={styles.favoriteBadge} />}
+            {isDownloaded && (
+                <div className={styles.offlineBadge}>
+                    <Icon icon="download" size="xs" />
+                </div>
+            )}
+            {showFavorite && isFavorite && <div className={styles.favoriteBadge} />}
             {hasRating && <div className={styles.ratingBadge}>{userRating}</div>}
             <AnimatePresence>
                 {withControls && showControls && data && (
@@ -423,6 +454,7 @@ const CompactItemCardImageArea = memo(function CompactItemCardImageArea({
                         internalState={internalState}
                         item={data}
                         itemType={itemType}
+                        showFavorite={showFavorite}
                         showRating={showRating}
                         type="compact"
                     />
@@ -488,6 +520,7 @@ const CompactItemCard = ({
     isRound,
     itemType,
     rows,
+    showFavorite,
     showRating,
     withControls,
 }: ItemCardDerivativeProps) => {
@@ -654,6 +687,7 @@ const CompactItemCard = ({
                     itemType={itemType}
                     navigationPath={navigationPath}
                     rows={rows}
+                    showFavorite={showFavorite}
                     showRating={showRating}
                     withControls={withControls}
                 />
@@ -699,6 +733,7 @@ const HorizontalItemCard = ({
     isRound,
     itemType,
     rows,
+    showFavorite,
     showRating,
     withControls,
 }: ItemCardDerivativeProps) => {
@@ -812,6 +847,7 @@ const HorizontalItemCard = ({
                     isRound={isRound}
                     itemType={itemType}
                     navigationPath={navigationPath}
+                    showFavorite={showFavorite}
                     showRating={showRating}
                     variant="horizontal"
                     withControls={withControls}
@@ -873,6 +909,7 @@ const DefaultItemCard = ({
     isRound,
     itemType,
     rows,
+    showFavorite,
     showRating,
     withControls,
 }: ItemCardDerivativeProps) => {
@@ -971,6 +1008,7 @@ const DefaultItemCard = ({
                     isRound={isRound}
                     itemType={itemType}
                     navigationPath={navigationPath}
+                    showFavorite={showFavorite}
                     showRating={showRating}
                     variant="default"
                     withControls={withControls}
@@ -1034,6 +1072,7 @@ const PosterItemCard = ({
     isRound,
     itemType,
     rows,
+    showFavorite,
     showRating,
     withControls,
 }: ItemCardDerivativeProps) => {
@@ -1199,6 +1238,7 @@ const PosterItemCard = ({
                     isRound={isRound}
                     itemType={itemType}
                     navigationPath={navigationPath}
+                    showFavorite={showFavorite}
                     showRating={showRating}
                     variant="poster"
                     withControls={withControls}
@@ -1351,6 +1391,7 @@ export const getDataRows = (type?: 'compact' | 'default' | 'poster'): DataRow[] 
                             artists={data.albumArtists}
                             linkProps={{ fw: 400, isMuted: true }}
                             rootTextProps={{
+                                className: styles.artistsRow,
                                 fw: 400,
                                 isMuted: type === 'compact' ? false : true,
                                 size: 'sm',
@@ -1427,6 +1468,24 @@ export const getDataRows = (type?: 'compact' | 'default' | 'poster'): DataRow[] 
                 return '';
             },
             id: 'releaseDate',
+        },
+        {
+            format: (data) => {
+                if ('year' in data && data.year) {
+                    return String(data.year);
+                }
+                return '';
+            },
+            id: 'year',
+        },
+        {
+            format: (data) => {
+                if ('date' in data && data.date) {
+                    return formatPartialIsoDateUTC(data.date);
+                }
+                return '';
+            },
+            id: 'date',
         },
         {
             format: (data) => {
@@ -1603,6 +1662,7 @@ const ItemCardRow = memo(
 
         // All rows except the first one (index 0) should be muted
         const isMuted = index > 0 || row.isMuted;
+        const isArtistRow = row.id === 'albumArtists' || row.id === 'artists';
 
         const formattedContent = useMemo(() => {
             if (!data) {
@@ -1630,6 +1690,7 @@ const ItemCardRow = memo(
         return (
             <Text
                 className={clsx(styles.row, alignmentClass, {
+                    [styles.artistsRow]: isArtistRow,
                     [styles.bold]: index === 0,
                     [styles.compact]: type === 'compact',
                     [styles.default]: type === 'default',

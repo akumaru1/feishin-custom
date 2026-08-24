@@ -151,7 +151,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 [(v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order],
+                [order, 'asc', 'asc'],
             );
             break;
 
@@ -164,7 +164,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
                     'discNumber',
                     'trackNumber',
                 ],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -172,7 +172,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 [(v) => v.artistName?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                [order, 'asc', 'asc'],
             );
             break;
 
@@ -180,7 +180,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 ['bpm', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -188,7 +188,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 ['channels', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -196,7 +196,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 ['comment', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -204,7 +204,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 ['duration', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -218,7 +218,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
                     'discNumber',
                     'trackNumber',
                 ],
-                [order, order, order, order, order],
+                [order, 'asc', 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -231,7 +231,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
                     'discNumber',
                     'trackNumber',
                 ],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -255,7 +255,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 ['playCount', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -273,7 +273,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
                     'discNumber',
                     'trackNumber',
                 ],
-                [order, order, order, order, order],
+                [order, 'asc', 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -291,7 +291,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
                     'discNumber',
                     'trackNumber',
                 ],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -299,7 +299,7 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 ['lastPlayedAt', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -307,7 +307,15 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
             results = orderBy(
                 results,
                 ['releaseDate', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                [order, 'asc', 'asc', 'asc'],
+            );
+            break;
+
+        case SongListSort.RELEASE_YEAR:
+            results = orderBy(
+                results,
+                ['releaseYear', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -318,8 +326,8 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
         case SongListSort.YEAR:
             results = orderBy(
                 results,
-                ['releaseYear', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
-                [order, order, order, order],
+                ['year', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
+                [order, 'asc', 'asc', 'asc'],
             );
             break;
 
@@ -329,6 +337,30 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
 
     return results;
 };
+
+// Newest album first, tracks in disc/track order within each album - mirrors what the
+// artist detail page queues, so playing an artist from anywhere gets the same order.
+const sortSongsByArtistAlbumOrder = (songs: Song[]): Song[] =>
+    orderBy(
+        songs,
+        [
+            (v) => {
+                if (v.releaseDate) {
+                    return new Date(v.releaseDate).getTime();
+                }
+
+                // Fallback to the first day of the release year
+                if (v.releaseYear) {
+                    return new Date(v.releaseYear, 0, 1).getTime();
+                }
+                return 0;
+            },
+            'albumId',
+            'discNumber',
+            'trackNumber',
+        ],
+        ['desc', 'asc', 'asc', 'asc'],
+    );
 
 export const sortSongsByFetchedOrder = (
     songs: Song[],
@@ -342,31 +374,31 @@ export const sortSongsByFetchedOrder = (
 
     // Group songs by the fetched ID they belong to
     const songsByFetchedId = new Map<string, Song[]>();
+    const fetchedIdsSet = new Set(fetchedIds);
 
     for (const song of songs) {
         let matchedId: string | undefined;
 
         switch (itemType) {
             case LibraryItem.ALBUM:
-                matchedId = fetchedIds.find((id) => song.albumId === id);
+                matchedId = fetchedIdsSet.has(song.albumId) ? song.albumId : undefined;
                 break;
             case LibraryItem.ALBUM_ARTIST:
-                matchedId = fetchedIds.find((id) =>
-                    song.albumArtists.some((artist) => artist.id === id),
-                );
+                matchedId = song.albumArtists.find((a) => fetchedIdsSet.has(a.id))?.id;
                 break;
             case LibraryItem.ARTIST:
-                matchedId = fetchedIds.find((id) =>
-                    song.artists.some((artist) => artist.id === id),
-                );
+                matchedId = song.artists.find((a) => fetchedIdsSet.has(a.id))?.id;
                 break;
             case LibraryItem.GENRE:
-                matchedId = fetchedIds.find((id) => song.genres.some((genre) => genre.id === id));
+                matchedId = song.genres.find((a) => fetchedIdsSet.has(a.id))?.id;
                 break;
             case LibraryItem.PLAYLIST:
                 // For playlists, we might need to track which playlist each song came from
                 // This is a simplified approach - you may need to adjust based on your data structure
-                matchedId = fetchedIds.find((id) => song.playlistItemId === id);
+                matchedId =
+                    song.playlistItemId && fetchedIdsSet.has(song.playlistItemId)
+                        ? song.playlistItemId
+                        : undefined;
                 break;
             default:
                 break;
@@ -381,12 +413,11 @@ export const sortSongsByFetchedOrder = (
     }
 
     // Sort each group by discNumber and trackNumber
-    // Skip sorting for ALBUM_ARTIST as songs are already sorted by the API
     for (const [fetchedId, groupSongs] of songsByFetchedId.entries()) {
-        if (itemType === LibraryItem.ALBUM_ARTIST) {
-            continue;
-        }
-        const sortedGroup = orderBy(groupSongs, ['discNumber', 'trackNumber'], ['asc', 'asc']);
+        const sortedGroup =
+            itemType === LibraryItem.ALBUM_ARTIST
+                ? sortSongsByArtistAlbumOrder(groupSongs)
+                : orderBy(groupSongs, ['discNumber', 'trackNumber'], ['asc', 'asc']);
         songsByFetchedId.set(fetchedId, sortedGroup);
     }
 
@@ -403,17 +434,11 @@ export const sortSongsByFetchedOrder = (
     const matchedIds = new Set(result.map((s) => s.id));
     const unmatchedSongs = songs.filter((s) => !matchedIds.has(s.id));
     if (unmatchedSongs.length > 0) {
-        // Skip sorting for ALBUM_ARTIST as songs are already sorted by the API
-        if (itemType === LibraryItem.ALBUM_ARTIST) {
-            result.push(...unmatchedSongs);
-        } else {
-            const sortedUnmatched = orderBy(
-                unmatchedSongs,
-                ['discNumber', 'trackNumber'],
-                ['asc', 'asc'],
-            );
-            result.push(...sortedUnmatched);
-        }
+        const sortedUnmatched =
+            itemType === LibraryItem.ALBUM_ARTIST
+                ? sortSongsByArtistAlbumOrder(unmatchedSongs)
+                : orderBy(unmatchedSongs, ['discNumber', 'trackNumber'], ['asc', 'asc']);
+        result.push(...sortedUnmatched);
     }
 
     return result;

@@ -8,6 +8,11 @@ import styles from './sidebar.module.css';
 import { useItemImageUrl } from '/@/renderer/components/item-image/item-image';
 import { ContextMenuController } from '/@/renderer/features/context-menu/context-menu-controller';
 import {
+    offlineApi,
+    useBackfillOfflineArt,
+    useIsServerOnline,
+} from '/@/renderer/features/offline/hooks/use-offline';
+import {
     useIsRadioActive,
     useRadioPlayer,
 } from '/@/renderer/features/radio/hooks/use-radio-player';
@@ -21,6 +26,7 @@ import {
     SidebarSharedPlaylistList,
     useSidebarPlaylistAddDragMonitor,
 } from '/@/renderer/features/sidebar/components/sidebar-playlist-list';
+import { AppRoute } from '/@/renderer/router/routes';
 import {
     useAppStore,
     useAppStoreActions,
@@ -31,6 +37,7 @@ import {
 } from '/@/renderer/store';
 import {
     SidebarItemType,
+    useSidebarImageEnabled,
     useSidebarItems,
     useSidebarPlaylistList,
     useWindowSettings,
@@ -84,9 +91,15 @@ export const Sidebar = () => {
     );
 
     const sidebarItems = useSidebarItems();
+    const isServerOnline = useIsServerOnline();
+
+    // Mounted app-wide, so downloaded covers get cached whether or not the Downloads page is open.
+    useBackfillOfflineArt();
+
     const { windowBarStyle } = useWindowSettings();
-    const sidebarImageEnabled = useAppStore((state) => state.sidebar.image);
-    const showImage = sidebarImageEnabled;
+    const sidebarImageEnabled = useSidebarImageEnabled();
+    const sidebarImageShown = useAppStore((state) => state.sidebar.image);
+    const showImage = sidebarImageEnabled && sidebarImageShown;
 
     const sidebarItemsWithRoute: SidebarItemType[] = useMemo(() => {
         if (!sidebarItems) return [];
@@ -150,6 +163,16 @@ export const Sidebar = () => {
                                     </SidebarItem>
                                 );
                             })}
+                            {offlineApi && (
+                                <SidebarItem to={AppRoute.OFFLINE}>
+                                    <Group gap="md">
+                                        <Icon icon={isServerOnline ? 'download' : 'wifiOff'} />
+                                        {isServerOnline
+                                            ? t('page.offline.title')
+                                            : t('page.offline.serverUnreachable')}
+                                    </Group>
+                                </SidebarItem>
+                            )}
                         </Accordion.Panel>
                     </Accordion.Item>
                     <SidebarCollectionList />

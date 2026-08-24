@@ -54,7 +54,7 @@ const ImageColumnBase = (props: ItemTableListInnerColumn) => {
                 itemType: props.itemType,
                 meta: {
                     playType,
-                    singleSongOnly: true,
+                    singleSongOnly: playType !== Play.NOW,
                 },
             });
             return;

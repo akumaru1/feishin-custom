@@ -6,6 +6,7 @@ import { NativeScrollArea } from '/@/renderer/components/native-scroll-area/nati
 import { AlbumInfiniteCarousel } from '/@/renderer/features/albums/components/album-infinite-carousel';
 import { AlbumInfiniteFeatureCarousel } from '/@/renderer/features/home/components/album-infinite-feature-carousel';
 import { AlbumInfiniteSingleFeatureCarousel } from '/@/renderer/features/home/components/album-infinite-single-feature-carousel';
+import { RecentlyPlayedGrid } from '/@/renderer/features/home/components/recently-played-grid';
 import { AnimatedPage } from '/@/renderer/features/shared/components/animated-page';
 import { LibraryContainer } from '/@/renderer/features/shared/components/library-container';
 import { LibraryHeaderBar } from '/@/renderer/features/shared/components/library-header-bar';
@@ -18,6 +19,7 @@ import {
     useHomeFeature,
     useHomeFeatureStyle,
     useHomeItems,
+    useRecentlyPlayedEntries,
     useWindowSettings,
 } from '/@/renderer/store';
 import { Spinner } from '/@/shared/components/spinner/spinner';
@@ -40,6 +42,7 @@ const HomeRoute = () => {
     const homeFeatureStyle = useHomeFeatureStyle();
     const homeItems = useHomeItems();
     const containerQuery = useGridCarouselContainerQuery();
+    const recentlyPlayed = useRecentlyPlayedEntries();
 
     const isJellyfin = server?.type === ServerType.JELLYFIN;
 
@@ -123,6 +126,15 @@ const HomeRoute = () => {
                             <AlbumInfiniteFeatureCarousel />
                         )}
                         {sortedItems.map((item) => {
+                            if (item.id === HomeItem.RECENTLY_PLAYED && recentlyPlayed.length > 0) {
+                                return (
+                                    <RecentlyPlayedGrid
+                                        entries={recentlyPlayed}
+                                        key="carousel-recently-played"
+                                    />
+                                );
+                            }
+
                             const carousel = sortedCarousel.find((c) => c.uniqueId === item.id);
                             if (!carousel) {
                                 return null;

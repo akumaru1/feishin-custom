@@ -120,12 +120,14 @@ export const useRowPlayControl = (props: ItemTableListInnerColumn) => {
             }
 
             playSongFromItemListControl({
+                index: props.rowIndex,
+                internalState: props.internalState,
                 item: song as Song,
-                meta: { playType, singleSongOnly: true },
+                meta: { playType, singleSongOnly: playType !== Play.NOW },
                 player,
             });
         },
-        [album, artist, player, props.itemType, song],
+        [album, artist, player, props.internalState, props.itemType, props.rowIndex, song],
     );
 
     return {
