@@ -1,6 +1,15 @@
 ## Changes
 
-Reposition 'Recently Played' to top of the dashboard overview to replace the genres using Spotify-Style 2x4 Grid.
+Personal fork, maintained independently.
+
+### Recently Played
+
+Replaces the Genres row at the top of the dashboard with a Spotify-style 2x4 grid of what you've actually been playing (album/artist/playlist), backed by a local playback-history store (`recently-played.store.ts`) instead of server-side stats. Falls back to the server's own recently-played sort until enough local history builds up.
+
+### Library fixes
+
+- **Disc/track order**: descending sorts (e.g. release date) no longer reverse the disc/track order within an album. Jellyfin applies one sort direction to every field in a multi-field sort, so results are now re-sorted locally to keep disc/track ascending regardless.
+- **Artist album queueing**: playing an artist from a card or list row now queues albums newest-first, matching the order the artist detail page already used instead of raw API order.
 
 ## Screenshots
 
