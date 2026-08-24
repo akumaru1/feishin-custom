@@ -42,6 +42,8 @@ const NoNetworkRoute = lazy(
     () => import('/@/renderer/features/action-required/routes/no-network-route'),
 );
 
+const OfflineRoute = lazy(() => import('/@/renderer/features/offline/routes/offline-route'));
+
 const HomeRoute = lazy(() => import('/@/renderer/features/home/routes/home-route'));
 
 const ArtistListRoute = lazy(() => import('/@/renderer/features/artists/routes/artist-list-route'));
@@ -324,6 +326,9 @@ export const AppRouter = () => {
                             </Route>
                             <Route element={<ResponsiveLayout />}>
                                 <Route element={<NoNetworkRoute />} path={AppRoute.NO_NETWORK} />
+                                {/* Outside AuthenticationOutlet so downloads stay reachable
+                                    when the server can't be reached at all. */}
+                                <Route element={<OfflineRoute />} path={AppRoute.OFFLINE} />
                             </Route>
                         </Route>
                     </Routes>

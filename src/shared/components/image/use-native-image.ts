@@ -36,6 +36,7 @@ export function useNativeImage({
         return JSON.stringify({
             cacheKey: request.cacheKey,
             credentials: request.credentials,
+            fallbackUrl: request.fallbackUrl,
             headers: request.headers,
             url: request.url,
         });
@@ -89,10 +90,10 @@ export function useNativeImage({
         abortControllerRef.current = abortController;
 
         void (async () => {
-            try {
+            const fetchImage = async (url: string, withRequestInit: boolean) => {
                 const init = {
-                    credentials: request.credentials,
-                    headers: request.headers,
+                    credentials: withRequestInit ? request.credentials : undefined,
+                    headers: withRequestInit ? request.headers : undefined,
                     signal: abortController.signal,
                 } as RequestInit & { priority?: FetchPriority };
 
@@ -100,13 +101,22 @@ export function useNativeImage({
                     init.priority = fetchPriority;
                 }
 
-                const response = await fetch(request.url, init);
+                const response = await fetch(url, init);
 
                 if (!response.ok) {
                     throw new Error(`Failed to load image: ${response.status}`);
                 }
 
-                const blob = await response.blob();
+                return response.blob();
+            };
+
+            try {
+                // The fallback is a different source (locally cached art), so it gets none of
+                // the primary request's auth.
+                const blob = await fetchImage(request.url, true).catch((error) => {
+                    if (!request.fallbackUrl || abortController.signal.aborted) throw error;
+                    return fetchImage(request.fallbackUrl, false);
+                });
 
                 if (abortController.signal.aborted) {
                     return;

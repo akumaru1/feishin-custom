@@ -1682,6 +1682,8 @@ export type ImageQuery = {
 export type ImageRequest = {
     cacheKey: string;
     credentials?: RequestCredentials;
+    /** Tried when `url` fails to load, e.g. locally cached art for a downloaded item. */
+    fallbackUrl?: string;
     headers?: Record<string, string>;
     url: string;
 };

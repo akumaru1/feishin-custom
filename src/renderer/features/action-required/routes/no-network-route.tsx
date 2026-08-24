@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 import { PageHeader } from '/@/renderer/components/page-header/page-header';
+import { offlineApi } from '/@/renderer/features/offline/hooks/use-offline';
 import { AnimatedPage } from '/@/renderer/features/shared/components/animated-page';
 import { PageErrorBoundary } from '/@/renderer/features/shared/components/page-error-boundary';
 import { AppRoute } from '/@/renderer/router/routes';
@@ -41,6 +42,15 @@ const NoNetworkRoute = () => {
                     >
                         {t('common.retry')}
                     </Button>
+                    {offlineApi && (
+                        <Button
+                            leftSection={<Icon icon="download" />}
+                            onClick={() => navigate(AppRoute.OFFLINE)}
+                            variant="subtle"
+                        >
+                            {t('page.offline.title')}
+                        </Button>
+                    )}
                 </Stack>
             </Center>
         </AnimatedPage>

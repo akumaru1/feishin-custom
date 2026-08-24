@@ -12,7 +12,9 @@ import {
     TableColumnContainer,
 } from '/@/renderer/components/item-list/item-table-list/item-table-list-column';
 import { useIsActiveRow } from '/@/renderer/components/item-list/item-table-list/item-table-list-context';
+import { useOfflineIds } from '/@/renderer/features/offline/hooks/use-offline';
 import { ExplicitIndicator } from '/@/shared/components/explicit-indicator/explicit-indicator';
+import { Icon } from '/@/shared/components/icon/icon';
 import { Text } from '/@/shared/components/text/text';
 import { LibraryItem, QueueSong } from '/@/shared/types/domain-types';
 
@@ -84,6 +86,8 @@ function QueueSongTitleColumn(props: ItemTableListInnerColumn) {
 
     const song = rowItem as QueueSong;
     const isActive = useIsActiveRow(song?.id, song?._uniqueId);
+    const offlineIds = useOfflineIds();
+    const isDownloaded = Boolean(offlineIds?.has(`${song?._serverId}::${song?.id}`));
 
     const path = useMemo(() => {
         if (typeof row !== 'string' || !rowItem || !(rowItem as any).id) return undefined;
@@ -104,33 +108,38 @@ function QueueSongTitleColumn(props: ItemTableListInnerColumn) {
 
         return (
             <TableColumnContainer {...props}>
-                <Text
-                    className={clsx({
-                        [styles.active]: isActive,
-                        [styles.compact]: props.size === 'compact',
-                        [styles.large]: props.size === 'large',
-                        [styles.nameContainer]: true,
-                    })}
-                    isNoSelect
-                    {...titleLinkProps}
-                >
-                    <ExplicitIndicator explicitStatus={song?.explicitStatus} />
-                    {row}
-                    {song?.trackSubtitle && props.itemType !== LibraryItem.QUEUE_SONG && (
-                        <Text
-                            className={clsx({
-                                [styles.active]: isActive,
-                            })}
-                            component="span"
-                            isMuted
-                            size="sm"
-                        >
-                            {' ('}
-                            {song.trackSubtitle}
-                            {')'}
-                        </Text>
+                <div className={styles.titleRow}>
+                    <Text
+                        className={clsx({
+                            [styles.active]: isActive,
+                            [styles.compact]: props.size === 'compact',
+                            [styles.large]: props.size === 'large',
+                            [styles.nameContainer]: true,
+                        })}
+                        isNoSelect
+                        {...titleLinkProps}
+                    >
+                        <ExplicitIndicator explicitStatus={song?.explicitStatus} />
+                        {row}
+                        {song?.trackSubtitle && props.itemType !== LibraryItem.QUEUE_SONG && (
+                            <Text
+                                className={clsx({
+                                    [styles.active]: isActive,
+                                })}
+                                component="span"
+                                isMuted
+                                size="sm"
+                            >
+                                {' ('}
+                                {song.trackSubtitle}
+                                {')'}
+                            </Text>
+                        )}
+                    </Text>
+                    {isDownloaded && (
+                        <Icon className={styles.downloadIcon} icon="download" size="xs" />
                     )}
-                </Text>
+                </div>
             </TableColumnContainer>
         );
     }

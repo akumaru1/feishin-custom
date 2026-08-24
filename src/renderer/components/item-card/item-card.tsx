@@ -17,6 +17,7 @@ import {
 } from '/@/renderer/components/item-list/helpers/item-list-state';
 import { ItemControls } from '/@/renderer/components/item-list/types';
 import { JoinedArtists } from '/@/renderer/features/albums/components/joined-artists';
+import { useOfflineEntityIds } from '/@/renderer/features/offline/hooks/use-offline';
 import { useDragDrop } from '/@/renderer/hooks/use-drag-drop';
 import { AppRoute } from '/@/renderer/router/routes';
 import { useShowFavorites, useShowRatings } from '/@/renderer/store';
@@ -132,6 +133,7 @@ export const ItemCard = ({
                     isRound={isRound}
                     itemType={itemType}
                     rows={rows}
+                    showFavorite={showFavorites}
                     showRating={showRatings}
                     withControls={withControls}
                 />
@@ -195,6 +197,13 @@ export interface ItemCardDerivativeProps extends Omit<ItemCardProps, 'type'> {
 }
 
 type ItemCardData = NonNullable<ItemCardProps['data']>;
+
+/** True when the item itself, or anything under it, has a downloaded track. */
+const useIsDownloaded = (data?: ItemCardData) => {
+    const offlineIds = useOfflineEntityIds();
+
+    return Boolean(data && offlineIds?.has(`${(data as Album)._serverId}::${data.id}`));
+};
 
 const ItemCardStandardImageArea = memo(function ItemCardStandardImageArea({
     controls,
@@ -260,6 +269,7 @@ const ItemCardStandardImageArea = memo(function ItemCardStandardImageArea({
             ? (data as { userRating: null | number }).userRating
             : null;
     const hasRating = showRating && userRating !== null && userRating > 0;
+    const isDownloaded = useIsDownloaded(data);
 
     const imageContainerContent = (
         <>
@@ -285,6 +295,11 @@ const ItemCardStandardImageArea = memo(function ItemCardStandardImageArea({
                     src={(data as { imageUrl?: string })?.imageUrl}
                     type="itemCard"
                 />
+            )}
+            {isDownloaded && (
+                <div className={styles.offlineBadge}>
+                    <Icon icon="download" size="xs" />
+                </div>
             )}
             {showFavorite && isFavorite && <div className={styles.favoriteBadge} />}
             {hasRating && <div className={styles.ratingBadge}>{userRating}</div>}
@@ -396,6 +411,7 @@ const CompactItemCardImageArea = memo(function CompactItemCardImageArea({
             ? (data as { userRating: null | number }).userRating
             : null;
     const hasRating = showRating && userRating !== null && userRating > 0;
+    const isDownloaded = useIsDownloaded(data);
 
     const imageContainerContent = (
         <>
@@ -422,6 +438,11 @@ const CompactItemCardImageArea = memo(function CompactItemCardImageArea({
                     src={(data as Album | AlbumArtist | Playlist | Song)?.imageUrl}
                     type="itemCard"
                 />
+            )}
+            {isDownloaded && (
+                <div className={styles.offlineBadge}>
+                    <Icon icon="download" size="xs" />
+                </div>
             )}
             {showFavorite && isFavorite && <div className={styles.favoriteBadge} />}
             {hasRating && <div className={styles.ratingBadge}>{userRating}</div>}
@@ -712,6 +733,7 @@ const HorizontalItemCard = ({
     isRound,
     itemType,
     rows,
+    showFavorite,
     showRating,
     withControls,
 }: ItemCardDerivativeProps) => {
@@ -825,6 +847,7 @@ const HorizontalItemCard = ({
                     isRound={isRound}
                     itemType={itemType}
                     navigationPath={navigationPath}
+                    showFavorite={showFavorite}
                     showRating={showRating}
                     variant="horizontal"
                     withControls={withControls}

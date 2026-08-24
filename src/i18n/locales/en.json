@@ -552,6 +552,9 @@
             "deletePlaylist": "$t(action.deletePlaylist)",
             "deselectAll": "$t(action.deselectAll)",
             "download": "Download",
+            "downloadOffline": "Download for offline",
+            "downloadOfflineError": "Failed to download {{count}} item(s) for offline playback",
+            "downloadOfflineSuccess": "Downloaded {{count}} item(s) for offline playback",
             "moveItems": "$t(action.moveItems)",
             "moveToNext": "$t(action.moveToNext)",
             "moveToBottom": "$t(action.moveToBottom)",
@@ -733,6 +736,12 @@
             "artistTracks": "Tracks by {{artist}}",
             "genreTracks": "\"{{genre}}\" $t(entity.track, {\"count\": 2})",
             "title": "$t(entity.track, {\"count\": 2})"
+        },
+        "offline": {
+            "empty": "No downloaded tracks yet",
+            "removedFromServer": "No longer on server",
+            "serverUnreachable": "Offline",
+            "title": "Downloads"
         }
     },
     "player": {

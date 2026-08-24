@@ -1,6 +1,7 @@
 import i18n from '/@/i18n/i18n';
 import { JellyfinController } from '/@/renderer/api/jellyfin/jellyfin-controller';
 import { NavidromeController } from '/@/renderer/api/navidrome/navidrome-controller';
+import { withOfflineFallback } from '/@/renderer/api/offline-fallback';
 import { SubsonicController } from '/@/renderer/api/subsonic/subsonic-controller';
 import { mergeMusicFolderId } from '/@/renderer/api/utils-music-folder';
 import { getServerById, useAuthStore, useSettingsStore } from '/@/renderer/store';
@@ -219,7 +220,7 @@ export interface GeneralController extends Omit<Required<ControllerEndpoint>, 'a
     ) => Promise<AuthenticationResponse>;
 }
 
-export const controller: GeneralController = {
+const baseController: GeneralController = {
     addToPlaylist(args) {
         const server = getServerById(args.apiClientProps.serverId);
 
@@ -1131,3 +1132,6 @@ export const controller: GeneralController = {
         )?.(addContext({ ...args, apiClientProps: { ...args.apiClientProps, server } }));
     },
 };
+
+// List/detail endpoints fall back to the downloaded library when the server is unreachable.
+export const controller: GeneralController = withOfflineFallback(baseController);

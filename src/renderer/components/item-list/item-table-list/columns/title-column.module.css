@@ -23,3 +23,18 @@ a.name-container {
 .active {
     color: var(--theme-colors-primary);
 }
+
+.title-row {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+    min-width: 0;
+}
+
+.title-row .name-container {
+    min-width: 0;
+}
+
+.download-icon {
+    flex-shrink: 0;
+}

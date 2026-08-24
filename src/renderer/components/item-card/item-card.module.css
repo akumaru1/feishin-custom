@@ -100,7 +100,26 @@
     transition: opacity 0.2s ease-in-out;
 }
 
+.offline-badge {
+    position: absolute;
+    bottom: var(--theme-spacing-sm);
+    left: var(--theme-spacing-sm);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--theme-spacing-xs);
+    color: var(--theme-colors-foreground);
+    pointer-events: none;
+    background-color: var(--theme-colors-primary);
+    border-radius: var(--theme-radius-md);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 50%);
+    opacity: 1;
+    transition: opacity 0.2s ease-in-out;
+}
+
 .image-container:hover .favorite-badge,
+.image-container:hover .offline-badge,
 .image-container:hover .rating-badge {
     opacity: 0;
 }

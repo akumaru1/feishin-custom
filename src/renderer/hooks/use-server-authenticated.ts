@@ -14,6 +14,12 @@ import { toast } from '/@/shared/components/toast/toast';
 import { AuthState } from '/@/shared/types/types';
 
 const localSettings = isElectron() ? window.api.localSettings : null;
+const offlineApi = isElectron() ? window.api.offline : null;
+
+const hasOfflineTracks = async (serverId: string) => {
+    const tracks = await offlineApi?.list().catch(() => []);
+    return Boolean(tracks?.some((track) => track.serverId === serverId));
+};
 
 const MIN_AUTH_DELAY_MS = 1000;
 const MAX_NETWORK_RETRIES = 1;
@@ -290,6 +296,18 @@ export const useServerAuthenticated = () => {
                         serverName: serverWithAuth.name,
                         serverType: serverWithAuth.type,
                     });
+
+                    // Anything downloaded? Let the app render instead of the no-network screen -
+                    // credentials are still valid, and every server request falls back to the
+                    // offline library until the server answers again.
+                    if (await hasOfflineTracks(serverWithAuth.id)) {
+                        logger.warn('Continuing with offline library', {
+                            serverId: serverWithAuth.id,
+                            serverName: serverWithAuth.name,
+                        });
+                        setReady(AuthState.VALID);
+                        return;
+                    }
 
                     // Don't clear credentials on network failure - preserve them for when network returns
                     setReady(AuthState.INVALID);

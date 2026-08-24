@@ -343,6 +343,17 @@ function createGithubUpdaterInstance(
 
 protocol.registerSchemesAsPrivileged([
     { privileges: { bypassCSP: true, corsEnabled: true }, scheme: 'feishin' },
+    // Offline cover art, served from disk by src/main/features/core/offline. Fetched with
+    // `fetch()` from the renderer image loader, hence standard + fetch + CORS.
+    {
+        privileges: {
+            bypassCSP: true,
+            corsEnabled: true,
+            standard: true,
+            supportFetchAPI: true,
+        },
+        scheme: 'feishin-art',
+    },
 ]);
 
 process.on('uncaughtException', (error: any) => {
