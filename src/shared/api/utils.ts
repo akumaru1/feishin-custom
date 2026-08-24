@@ -338,6 +338,30 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
     return results;
 };
 
+// Newest album first, tracks in disc/track order within each album - mirrors what the
+// artist detail page queues, so playing an artist from anywhere gets the same order.
+const sortSongsByArtistAlbumOrder = (songs: Song[]): Song[] =>
+    orderBy(
+        songs,
+        [
+            (v) => {
+                if (v.releaseDate) {
+                    return new Date(v.releaseDate).getTime();
+                }
+
+                // Fallback to the first day of the release year
+                if (v.releaseYear) {
+                    return new Date(v.releaseYear, 0, 1).getTime();
+                }
+                return 0;
+            },
+            'albumId',
+            'discNumber',
+            'trackNumber',
+        ],
+        ['desc', 'asc', 'asc', 'asc'],
+    );
+
 export const sortSongsByFetchedOrder = (
     songs: Song[],
     fetchedIds: string[],
@@ -389,12 +413,11 @@ export const sortSongsByFetchedOrder = (
     }
 
     // Sort each group by discNumber and trackNumber
-    // Skip sorting for ALBUM_ARTIST as songs are already sorted by the API
     for (const [fetchedId, groupSongs] of songsByFetchedId.entries()) {
-        if (itemType === LibraryItem.ALBUM_ARTIST) {
-            continue;
-        }
-        const sortedGroup = orderBy(groupSongs, ['discNumber', 'trackNumber'], ['asc', 'asc']);
+        const sortedGroup =
+            itemType === LibraryItem.ALBUM_ARTIST
+                ? sortSongsByArtistAlbumOrder(groupSongs)
+                : orderBy(groupSongs, ['discNumber', 'trackNumber'], ['asc', 'asc']);
         songsByFetchedId.set(fetchedId, sortedGroup);
     }
 
@@ -411,17 +434,11 @@ export const sortSongsByFetchedOrder = (
     const matchedIds = new Set(result.map((s) => s.id));
     const unmatchedSongs = songs.filter((s) => !matchedIds.has(s.id));
     if (unmatchedSongs.length > 0) {
-        // Skip sorting for ALBUM_ARTIST as songs are already sorted by the API
-        if (itemType === LibraryItem.ALBUM_ARTIST) {
-            result.push(...unmatchedSongs);
-        } else {
-            const sortedUnmatched = orderBy(
-                unmatchedSongs,
-                ['discNumber', 'trackNumber'],
-                ['asc', 'asc'],
-            );
-            result.push(...sortedUnmatched);
-        }
+        const sortedUnmatched =
+            itemType === LibraryItem.ALBUM_ARTIST
+                ? sortSongsByArtistAlbumOrder(unmatchedSongs)
+                : orderBy(unmatchedSongs, ['discNumber', 'trackNumber'], ['asc', 'asc']);
+        result.push(...sortedUnmatched);
     }
 
     return result;
