@@ -11,12 +11,6 @@ Replaces the Genres row at the top of the dashboard with a Spotify-style 2x4 gri
 - **Disc/track order**: descending sorts (e.g. release date) no longer reverse the disc/track order within an album. Jellyfin applies one sort direction to every field in a multi-field sort, so results are now re-sorted locally to keep disc/track ascending regardless.
 - **Artist album queueing**: playing an artist from a card or list row now queues albums newest-first, matching the order the artist detail page already used instead of raw API order.
 
-## Screenshots
-
-<a href="./media/changes_preview.png"><img src="./media/changes_preview.png" width="49.5%"/></a>
-
----
-
 ## Offline mode
 
 Personal-use addition (Fedora/Linux AppImage build, MPV backend only - web-player fallback is out of scope). Read-only: download + play, no offline editing or conflict resolution.
