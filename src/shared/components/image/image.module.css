@@ -51,14 +51,15 @@
 }
 
 .unloader {
+    --unloader-bg: darken(var(--theme-colors-foreground), 40%);
+
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
     height: 100%;
-    background-color: darken(var(--theme-colors-foreground), 40%);
+    background-color: alpha(var(--unloader-bg), 0.3);
     border-radius: var(--theme-radius-md);
-    opacity: 0.3;
 }
 
 .skeleton {

@@ -14,7 +14,7 @@ import {
 import styles from './image.module.css';
 import { useNativeImage } from './use-native-image';
 
-import { AppIcon, Icon } from '/@/shared/components/icon/icon';
+import { AppIcon, Icon, IconProps } from '/@/shared/components/icon/icon';
 import { Skeleton } from '/@/shared/components/skeleton/skeleton';
 import { useDebouncedValue } from '/@/shared/hooks/use-debounced-value';
 import { useInViewport } from '/@/shared/hooks/use-in-viewport';
@@ -35,6 +35,7 @@ export interface ImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 's
     isExplicit?: boolean;
     src: string | undefined;
     unloaderIcon?: keyof typeof AppIcon;
+    unloaderIconProps?: Partial<IconProps>;
 }
 
 interface ImageContainerProps extends HTMLAttributes<HTMLDivElement> {
@@ -49,6 +50,7 @@ interface ImageLoaderProps {
 interface ImageUnloaderProps {
     className?: string;
     icon?: keyof typeof AppIcon;
+    iconProps?: Partial<IconProps>;
 }
 
 export const FALLBACK_SVG =
@@ -70,6 +72,7 @@ export function BaseImage({
     onLoad,
     src,
     unloaderIcon = 'emptyImage',
+    unloaderIconProps,
     ...props
 }: ImageProps) {
     const viewport = useInViewport();
@@ -140,10 +143,18 @@ export function BaseImage({
                     {...props}
                 />
             ) : !src ? (
-                <ImageUnloader className={className} icon={unloaderIcon} />
+                <ImageUnloader
+                    className={className}
+                    icon={unloaderIcon}
+                    iconProps={unloaderIconProps}
+                />
             ) : nativeImage.isError ? (
                 includeUnloader ? (
-                    <ImageUnloader className={className} icon={unloaderIcon} />
+                    <ImageUnloader
+                        className={className}
+                        icon={unloaderIcon}
+                        iconProps={unloaderIconProps}
+                    />
                 ) : null
             ) : includeLoader ? (
                 <ImageLoader className={className} />
@@ -182,10 +193,10 @@ export function ImageLoader({ className }: ImageLoaderProps) {
     );
 }
 
-export function ImageUnloader({ className, icon = 'emptyImage' }: ImageUnloaderProps) {
+export function ImageUnloader({ className, icon = 'emptyImage', iconProps }: ImageUnloaderProps) {
     return (
         <div className={clsx(styles.unloader, className)}>
-            <Icon color="default" icon={icon} size="25%" />
+            <Icon color="muted" icon={icon} size="25%" {...iconProps} />
         </div>
     );
 }

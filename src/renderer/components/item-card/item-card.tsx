@@ -31,7 +31,7 @@ import {
 import { SEPARATOR_STRING } from '/@/shared/api/utils';
 import { ExplicitIndicator } from '/@/shared/components/explicit-indicator/explicit-indicator';
 import { Group } from '/@/shared/components/group/group';
-import { Icon } from '/@/shared/components/icon/icon';
+import { AppIcon, Icon, IconProps } from '/@/shared/components/icon/icon';
 import { Separator } from '/@/shared/components/separator/separator';
 import { Skeleton } from '/@/shared/components/skeleton/skeleton';
 import { Text } from '/@/shared/components/text/text';
@@ -71,6 +71,10 @@ export interface ItemCardProps {
     itemType: LibraryItem;
     rows?: DataRow[];
     type?: 'compact' | 'default' | 'horizontal' | 'poster';
+    /** Overrides the icon shown in place of a missing cover (defaults to one derived from itemType). */
+    unloaderIcon?: keyof typeof AppIcon;
+    /** Overrides color/fill of the `unloaderIcon` (defaults to the muted placeholder style). */
+    unloaderIconProps?: Partial<IconProps>;
     withControls?: boolean;
 }
 
@@ -88,6 +92,8 @@ export const ItemCard = ({
     itemType,
     rows: providedRows,
     type = 'poster',
+    unloaderIcon,
+    unloaderIconProps,
     withControls,
 }: ItemCardProps) => {
     const showRatings = useShowRatings();
@@ -114,6 +120,8 @@ export const ItemCard = ({
                     rows={rows}
                     showFavorite={showFavorites}
                     showRating={showRatings}
+                    unloaderIcon={unloaderIcon}
+                    unloaderIconProps={unloaderIconProps}
                     withControls={withControls}
                 />
             );
@@ -135,6 +143,8 @@ export const ItemCard = ({
                     rows={rows}
                     showFavorite={showFavorites}
                     showRating={showRatings}
+                    unloaderIcon={unloaderIcon}
+                    unloaderIconProps={unloaderIconProps}
                     withControls={withControls}
                 />
             );
@@ -156,6 +166,8 @@ export const ItemCard = ({
                     rows={rows}
                     showFavorite={showFavorites}
                     showRating={showRatings}
+                    unloaderIcon={unloaderIcon}
+                    unloaderIconProps={unloaderIconProps}
                     withControls={withControls}
                 />
             );
@@ -177,6 +189,8 @@ export const ItemCard = ({
                     rows={rows}
                     showFavorite={showFavorites}
                     showRating={showRatings}
+                    unloaderIcon={unloaderIcon}
+                    unloaderIconProps={unloaderIconProps}
                     withControls={withControls}
                 />
             );
@@ -222,6 +236,8 @@ const ItemCardStandardImageArea = memo(function ItemCardStandardImageArea({
     navigationPath,
     showFavorite,
     showRating,
+    unloaderIcon,
+    unloaderIconProps,
     variant,
     withControls,
 }: {
@@ -241,6 +257,8 @@ const ItemCardStandardImageArea = memo(function ItemCardStandardImageArea({
     navigationPath: null | string;
     showFavorite: boolean;
     showRating: boolean;
+    unloaderIcon?: keyof typeof AppIcon;
+    unloaderIconProps?: Partial<IconProps>;
     variant: 'default' | 'horizontal' | 'poster';
     withControls?: boolean;
 }) {
@@ -294,6 +312,8 @@ const ItemCardStandardImageArea = memo(function ItemCardStandardImageArea({
                     itemType={itemType}
                     src={(data as { imageUrl?: string })?.imageUrl}
                     type="itemCard"
+                    {...(unloaderIcon ? { unloaderIcon } : {})}
+                    {...(unloaderIconProps ? { unloaderIconProps } : {})}
                 />
             )}
             {isDownloaded && (
@@ -366,6 +386,8 @@ const CompactItemCardImageArea = memo(function CompactItemCardImageArea({
     rows,
     showFavorite,
     showRating,
+    unloaderIcon,
+    unloaderIconProps,
     withControls,
 }: {
     controls?: ItemControls;
@@ -384,6 +406,8 @@ const CompactItemCardImageArea = memo(function CompactItemCardImageArea({
     rows: DataRow[];
     showFavorite: boolean;
     showRating: boolean;
+    unloaderIcon?: keyof typeof AppIcon;
+    unloaderIconProps?: Partial<IconProps>;
     withControls?: boolean;
 }) {
     const [showControls, setShowControls] = useState(false);
@@ -437,6 +461,8 @@ const CompactItemCardImageArea = memo(function CompactItemCardImageArea({
                     itemType={itemType}
                     src={(data as Album | AlbumArtist | Playlist | Song)?.imageUrl}
                     type="itemCard"
+                    {...(unloaderIcon ? { unloaderIcon } : {})}
+                    {...(unloaderIconProps ? { unloaderIconProps } : {})}
                 />
             )}
             {isDownloaded && (
@@ -522,6 +548,8 @@ const CompactItemCard = ({
     rows,
     showFavorite,
     showRating,
+    unloaderIcon,
+    unloaderIconProps,
     withControls,
 }: ItemCardDerivativeProps) => {
     const itemRowId =
@@ -689,6 +717,8 @@ const CompactItemCard = ({
                     rows={rows}
                     showFavorite={showFavorite}
                     showRating={showRating}
+                    unloaderIcon={unloaderIcon}
+                    unloaderIconProps={unloaderIconProps}
                     withControls={withControls}
                 />
             </div>
@@ -735,6 +765,8 @@ const HorizontalItemCard = ({
     rows,
     showFavorite,
     showRating,
+    unloaderIcon,
+    unloaderIconProps,
     withControls,
 }: ItemCardDerivativeProps) => {
     const itemRowId =
@@ -849,6 +881,8 @@ const HorizontalItemCard = ({
                     navigationPath={navigationPath}
                     showFavorite={showFavorite}
                     showRating={showRating}
+                    unloaderIcon={unloaderIcon}
+                    unloaderIconProps={unloaderIconProps}
                     variant="horizontal"
                     withControls={withControls}
                 />
@@ -911,6 +945,8 @@ const DefaultItemCard = ({
     rows,
     showFavorite,
     showRating,
+    unloaderIcon,
+    unloaderIconProps,
     withControls,
 }: ItemCardDerivativeProps) => {
     const itemRowId =
@@ -1010,6 +1046,8 @@ const DefaultItemCard = ({
                     navigationPath={navigationPath}
                     showFavorite={showFavorite}
                     showRating={showRating}
+                    unloaderIcon={unloaderIcon}
+                    unloaderIconProps={unloaderIconProps}
                     variant="default"
                     withControls={withControls}
                 />
@@ -1074,6 +1112,8 @@ const PosterItemCard = ({
     rows,
     showFavorite,
     showRating,
+    unloaderIcon,
+    unloaderIconProps,
     withControls,
 }: ItemCardDerivativeProps) => {
     const itemRowId =
@@ -1240,6 +1280,8 @@ const PosterItemCard = ({
                     navigationPath={navigationPath}
                     showFavorite={showFavorite}
                     showRating={showRating}
+                    unloaderIcon={unloaderIcon}
+                    unloaderIconProps={unloaderIconProps}
                     variant="poster"
                     withControls={withControls}
                 />

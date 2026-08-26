@@ -407,7 +407,7 @@ export interface IconProps extends Omit<IconBaseProps, 'color' | 'fill' | 'size'
 }
 
 const _Icon = forwardRef<HTMLDivElement, IconProps>((props, ref) => {
-    const { animate, className, color, fill, icon, size = 'md' } = props;
+    const { animate, className, color, fill, icon, size = 'md', ...rest } = props;
 
     const IconComponent: ComponentType<any> = AppIcon[icon];
 
@@ -428,6 +428,7 @@ const _Icon = forwardRef<HTMLDivElement, IconProps>((props, ref) => {
 
     return (
         <IconComponent
+            {...rest}
             className={classNames}
             fill={fill}
             ref={ref}
